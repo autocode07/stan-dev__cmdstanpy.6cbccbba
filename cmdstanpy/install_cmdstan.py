@@ -173,22 +173,6 @@ def is_version_available(version: str):
 
 def latest_version():
     """Report latest CmdStan release version."""
-    for i in range(6):
-        try:
-            file_tmp, _ = urllib.request.urlretrieve(
-                'https://api.github.com/repos/stan-dev/cmdstan/releases/latest'
-            )
-            break
-        except urllib.error.URLError as e:
-            print('Cannot connect to github.')
-            print(e)
-            if i < 5:
-                print('retry ({}/5)'.format(i + 1))
-                sleep(1)
-                continue
-            raise CmdStanRetrieveError(
-                'Cannot connect to CmdStan github repo.'
-            ) from e
     with open(file_tmp, 'r') as fd:
         response = fd.read()
         start_idx = response.find('\"tag_name\":\"v') + len('"tag_name":"v')
