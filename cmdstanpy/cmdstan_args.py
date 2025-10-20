@@ -399,30 +399,6 @@ class VariationalArgs:
 
     VARIATIONAL_ALGOS = {'meanfield', 'fullrank'}
 
-    def __init__(
-        self,
-        algorithm: str = None,
-        iter: int = None,
-        grad_samples: int = None,
-        elbo_samples: int = None,
-        eta: Real = None,
-        adapt_iter: int = None,
-        adapt_engaged: bool = True,
-        tol_rel_obj: Real = None,
-        eval_elbo: int = None,
-        output_samples: int = None,
-    ) -> None:
-        self.algorithm = algorithm
-        self.iter = iter
-        self.grad_samples = grad_samples
-        self.elbo_samples = elbo_samples
-        self.eta = eta
-        self.adapt_iter = adapt_iter
-        self.adapt_engaged = adapt_engaged
-        self.tol_rel_obj = tol_rel_obj
-        self.eval_elbo = eval_elbo
-        self.output_samples = output_samples
-
     def validate(self, chains=None) -> None:  # pylint: disable=unused-argument
         """
         Check arguments correctness and consistency.
@@ -492,6 +468,30 @@ class VariationalArgs:
                     'output_samples must be a positive integer,'
                     ' found {}'.format(self.output_samples)
                 )
+
+    def __init__(
+        self,
+        algorithm: str = None,
+        iter: int = None,
+        grad_samples: int = None,
+        elbo_samples: int = None,
+        eta: Real = None,
+        adapt_iter: int = None,
+        adapt_engaged: bool = True,
+        tol_rel_obj: Real = None,
+        eval_elbo: int = None,
+        output_samples: int = None,
+    ) -> None:
+        self.algorithm = algorithm
+        self.iter = iter
+        self.grad_samples = grad_samples
+        self.elbo_samples = elbo_samples
+        self.eta = eta
+        self.adapt_iter = adapt_iter
+        self.adapt_engaged = adapt_engaged
+        self.tol_rel_obj = tol_rel_obj
+        self.eval_elbo = eval_elbo
+        self.output_samples = output_samples
 
     # pylint: disable=unused-argument
     def compose(self, idx: int, cmd: List) -> str:
