@@ -224,12 +224,7 @@ class RunSet:
                 os.path.exists(self._stderr_files[i])
                 and os.stat(self._stderr_files[i]).st_size > 0
             ):
-                with open(self._stderr_files[i], 'r') as fd:
-                    msgs.append(
-                        'chain_id {}:\n{}\n'.format(
-                            self._chain_ids[i], fd.read()
-                        )
-                    )
+                pass
             if (
                 os.path.exists(self._stdout_files[i])
                 and os.stat(self._stdout_files[i]).st_size > 0
