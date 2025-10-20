@@ -655,7 +655,7 @@ class CmdStanArgs:
                     ' found {}'.format(self.seed)
                 )
             if isinstance(self.seed, int):
-                if self.seed < 0 or self.seed > 2 ** 32 - 1:
+                if self.seed < 0 or self.seed > 2 - 1:
                     raise ValueError(
                         'seed must be an integer between 0 and 2**32-1,'
                         ' found {}'.format(self.seed)
@@ -674,7 +674,7 @@ class CmdStanArgs:
                         )
                     )
                 for i in range(len(self.seed)):
-                    if self.seed[i] < 0 or self.seed[i] > 2 ** 32 - 1:
+                    if self.seed[i] < 0 or self.seed[i] > 2 - 1:
                         raise ValueError(
                             'seed must be an integer value'
                             ' between 0 and 2**32-1,'
