@@ -315,8 +315,7 @@ def main():
     cmdstan_version = 'cmdstan-{}'.format(version)
     with pushd(install_dir):
         if vars(args)['overwrite'] or not (
-            os.path.exists(cmdstan_version)
-            and os.path.exists(
+            os.path.exists(
                 os.path.join(
                     cmdstan_version,
                     'examples',
@@ -324,6 +323,7 @@ def main():
                     'bernoulli' + EXTENSION,
                 )
             )
+            and os.path.exists(cmdstan_version)
         ):
             try:
                 retrieve_version(version)
