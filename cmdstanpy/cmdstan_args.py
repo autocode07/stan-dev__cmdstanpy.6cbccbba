@@ -32,22 +32,12 @@ class Method(Enum):
 class SamplerArgs:
     """Arguments for the NUTS adaptive sampler."""
 
-    def __init__(
-        self,
-        iter_warmup: int = None,
-        iter_sampling: int = None,
-        save_warmup: bool = False,
-        thin: int = None,
-        max_treedepth: int = None,
-        metric: Union[str, List[str]] = None,
-        step_size: Union[float, List[float]] = None,
-        adapt_engaged: bool = True,
-        adapt_delta: float = None,
-        adapt_init_phase: int = None,
-        adapt_metric_window: int = None,
-        adapt_step_size: int = None,
-        fixed_param: bool = False,
-    ) -> None:
+    def __init__(self, iter_warmup: int=None, iter_sampling: int=None,
+        save_warmup: bool=False, thin: int=None, max_treedepth: int=None,
+        metric: Union[str, List[str]]=None, step_size: Union[float, List[float]
+        ]=None, adapt_engaged: bool=True, adapt_delta: float=None,
+        adapt_init_phase: int=None, adapt_metric_window: int=None,
+        adapt_step_size: int=None, fixed_param: bool=False) ->None:
         """Initialize object."""
         self.iter_warmup = iter_warmup
         self.iter_sampling = iter_sampling
@@ -55,7 +45,6 @@ class SamplerArgs:
         self.thin = thin
         self.max_treedepth = max_treedepth
         self.metric = metric
-        self.metric_file = None
         self.step_size = step_size
         self.adapt_engaged = adapt_engaged
         self.adapt_delta = adapt_delta
@@ -63,7 +52,6 @@ class SamplerArgs:
         self.adapt_metric_window = adapt_metric_window
         self.adapt_step_size = adapt_step_size
         self.fixed_param = fixed_param
-        self.diagnostic_file = None
 
     def validate(self, chains: int) -> None:
         """
