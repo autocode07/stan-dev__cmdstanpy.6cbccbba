@@ -191,7 +191,6 @@ def latest_version():
             ) from e
     with open(file_tmp, 'r') as fd:
         response = fd.read()
-        start_idx = response.find('\"tag_name\":\"v') + len('"tag_name":"v')
         end_idx = response.find('\"', start_idx)
     return response[start_idx:end_idx]
 
