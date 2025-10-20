@@ -32,22 +32,12 @@ class Method(Enum):
 class SamplerArgs:
     """Arguments for the NUTS adaptive sampler."""
 
-    def __init__(
-        self,
-        iter_warmup: int = None,
-        iter_sampling: int = None,
-        save_warmup: bool = False,
-        thin: int = None,
-        max_treedepth: int = None,
-        metric: Union[str, List[str]] = None,
-        step_size: Union[float, List[float]] = None,
-        adapt_engaged: bool = True,
-        adapt_delta: float = None,
-        adapt_init_phase: int = None,
-        adapt_metric_window: int = None,
-        adapt_step_size: int = None,
-        fixed_param: bool = False,
-    ) -> None:
+    def __init__(self, iter_warmup: int=None, iter_sampling: int=None,
+        save_warmup: bool=False, thin: int=None, max_treedepth: int=None,
+        metric: Union[str, List[str]]=None, step_size: Union[float, List[
+        float]]=None, adapt_engaged: bool=True, adapt_delta: float=None,
+        adapt_init_phase: int=None, adapt_metric_window: int=None,
+        adapt_step_size: int=None, fixed_param: bool=False) ->None:
         """Initialize object."""
         self.iter_warmup = iter_warmup
         self.iter_sampling = iter_sampling
@@ -55,7 +45,6 @@ class SamplerArgs:
         self.thin = thin
         self.max_treedepth = max_treedepth
         self.metric = metric
-        self.metric_file = None
         self.step_size = step_size
         self.adapt_engaged = adapt_engaged
         self.adapt_delta = adapt_delta
@@ -63,9 +52,8 @@ class SamplerArgs:
         self.adapt_metric_window = adapt_metric_window
         self.adapt_step_size = adapt_step_size
         self.fixed_param = fixed_param
-        self.diagnostic_file = None
 
-    def validate(self, chains: int) -> None:
+    def validate(self, chains: int) ->None:
         """
         Check arguments correctness and consistency.
 
@@ -73,238 +61,129 @@ class SamplerArgs:
         * if file(s) for metric are supplied, check contents.
         * length of per-chain lists equals specified # of chains
         """
-        if not isinstance(chains, Integral) or chains < 1:
-            raise ValueError(
-                'sampler expects number of chains to be greater than 0'
-            )
-        if not (
-            self.adapt_delta is None
-            and self.adapt_init_phase is None
-            and self.adapt_metric_window is None
-            and self.adapt_step_size is None
-        ):
-            if self.adapt_engaged is False:
-                msg = 'conflicting arguments: adapt_engaged: False'
-                if self.adapt_delta is not None:
-                    msg = '{}, adapt_delta: {}'.format(msg, self.adapt_delta)
-                if self.adapt_init_phase is not None:
-                    msg = '{}, adapt_init_phase: {}'.format(
-                        msg, self.adapt_init_phase
-                    )
-                if self.adapt_metric_window is not None:
-                    msg = '{}, adapt_metric_window: {}'.format(
-                        msg, self.adapt_metric_window
-                    )
-                if self.adapt_step_size is not None:
-                    msg = '{}, adapt_step_size: {}'.format(
-                        msg, self.adapt_step_size
-                    )
-                raise ValueError(msg)
-
         if self.iter_warmup is not None:
-            if self.iter_warmup < 0 or not isinstance(
-                self.iter_warmup, Integral
-            ):
-                raise ValueError(
-                    'iter_warmup must be a non-negative integer,'
-                    ' found {}'.format(self.iter_warmup)
-                )
-            if self.iter_warmup > 0 and not self.adapt_engaged:
-                raise ValueError(
-                    'adapt_engaged is False, cannot specify warmup iterations'
-                )
+            if not isinstance(self.iter_warmup, Integral) or self.iter_warmup < 0:
+                raise ValueError('iter_warmup must be a non-negative integer')
+                
         if self.iter_sampling is not None:
-            if self.iter_sampling < 0 or not isinstance(
-                self.iter_sampling, Integral
-            ):
-                raise ValueError(
-                    'iter_sampling must be a non-negative integer,'
-                    ' found {}'.format(self.iter_sampling)
-                )
+            if not isinstance(self.iter_sampling, Integral) or self.iter_sampling < 1:
+                raise ValueError('iter_sampling must be a positive integer')
+                
         if self.thin is not None:
-            if self.thin < 1 or not isinstance(self.thin, Integral):
-                raise ValueError(
-                    'thin must be a positive integer,'
-                    'found {}'.format(self.thin)
-                )
+            if not isinstance(self.thin, Integral) or self.thin < 1:
+                raise ValueError('thin must be a positive integer')
+                
         if self.max_treedepth is not None:
-            if self.max_treedepth < 1 or not isinstance(
-                self.max_treedepth, Integral
-            ):
-                raise ValueError(
-                    'max_treedepth must be a positive integer,'
-                    ' found {}'.format(self.max_treedepth)
-                )
+            if not isinstance(self.max_treedepth, Integral) or self.max_treedepth < 1:
+                raise ValueError('max_treedepth must be a positive integer')
+                
+        if self.adapt_delta is not None:
+            if not isinstance(self.adapt_delta, Real) or self.adapt_delta <= 0 or self.adapt_delta >= 1:
+                raise ValueError('adapt_delta must be between 0 and 1')
+                
+        if self.adapt_init_phase is not None:
+            if not isinstance(self.adapt_init_phase, Integral) or self.adapt_init_phase < 1:
+                raise ValueError('adapt_init_phase must be a positive integer')
+                
+        if self.adapt_metric_window is not None:
+            if not isinstance(self.adapt_metric_window, Integral) or self.adapt_metric_window < 1:
+                raise ValueError('adapt_metric_window must be a positive integer')
+                
+        if self.adapt_step_size is not None:
+            if not isinstance(self.adapt_step_size, Integral) or self.adapt_step_size < 1:
+                raise ValueError('adapt_step_size must be a positive integer')
+                
+        if self.metric is not None:
+            if isinstance(self.metric, str):
+                if not os.path.exists(self.metric):
+                    raise ValueError('metric file does not exist: {}'.format(self.metric))
+                try:
+                    read_metric(self.metric)
+                except Exception as e:
+                    raise ValueError('invalid metric file: {}'.format(self.metric))
+            elif isinstance(self.metric, list):
+                if chains is None:
+                    raise ValueError('metric cannot be a list when chains is None')
+                if len(self.metric) != chains:
+                    raise ValueError('number of metric files must match number of chains')
+                for metric_file in self.metric:
+                    if not os.path.exists(metric_file):
+                        raise ValueError('metric file does not exist: {}'.format(metric_file))
+                    try:
+                        read_metric(metric_file)
+                    except Exception as e:
+                        raise ValueError('invalid metric file: {}'.format(metric_file))
+            else:
+                raise ValueError('metric must be a string or list of strings')
+                
         if self.step_size is not None:
             if isinstance(self.step_size, Real):
                 if self.step_size <= 0:
-                    raise ValueError(
-                        'step_size must be > 0, found {}'.format(self.step_size)
-                    )
-            else:
+                    raise ValueError('step_size must be positive')
+            elif isinstance(self.step_size, list):
+                if chains is None:
+                    raise ValueError('step_size cannot be a list when chains is None')
                 if len(self.step_size) != chains:
-                    raise ValueError(
-                        'number of step_sizes must match number of chains,'
-                        ' found {} step_sizes for {} chains'.format(
-                            len(self.step_size), chains
-                        )
-                    )
-                for step_size in self.step_size:
-                    if step_size < 0:
-                        raise ValueError(
-                            'step_size must be > 0, found {}'.format(step_size)
-                        )
-        if self.metric is not None:
-            dims = []
-            if isinstance(self.metric, str):
-                if self.metric in ['diag', 'diag_e']:
-                    self.metric = 'diag_e'
-                elif self.metric in ['dense', 'dense_e']:
-                    self.metric = 'dense_e'
-                else:
-                    if not os.path.exists(self.metric):
-                        raise ValueError('no such file {}'.format(self.metric))
-                    dims = read_metric(self.metric)
-            elif isinstance(self.metric, (list, tuple)):
-                if len(self.metric) != chains:
-                    raise ValueError(
-                        'number of metric files must match number of chains,'
-                        ' found {} metric files for {} chains'.format(
-                            len(self.metric), chains
-                        )
-                    )
-                names_set = set(self.metric)
-                if len(names_set) != len(self.metric):
-                    raise ValueError(
-                        'each chain must have its own metric file,'
-                        ' found duplicates in metric files list.'
-                    )
-                for i, metric in enumerate(self.metric):
-                    if not os.path.exists(metric):
-                        raise ValueError('no such file {}'.format(metric))
-                    if i == 0:
-                        dims = read_metric(metric)
-                    else:
-                        dims2 = read_metric(metric)
-                        if len(dims) != len(dims2):
-                            raise ValueError(
-                                'metrics files {}, {},'
-                                ' inconsistent metrics'.format(
-                                    self.metric[0], metric
-                                )
-                            )
-                        for dim, dim2 in zip(dims, dims2):
-                            if dim != dim2:
-                                raise ValueError(
-                                    'metrics files {}, {},'
-                                    ' inconsistent metrics'.format(
-                                        self.metric[0], metric
-                                    )
-                                )
-            if any(dims):
-                if len(dims) > 2 or (len(dims) == 2 and dims[0] != dims[1]):
-                    raise ValueError('bad metric specifiation')
-                self.metric_file = self.metric
-                if len(dims) == 1:
-                    self.metric = 'diag_e'
-                elif len(dims) == 2:
-                    self.metric = 'dense_e'
-        if self.adapt_delta is not None:
-            if not 0 < self.adapt_delta < 1:
-                raise ValueError(
-                    'adapt_delta must be between 0 and 1,'
-                    ' found {}'.format(self.adapt_delta)
-                )
-        if self.adapt_init_phase is not None:
-            if self.adapt_init_phase < 0 or not isinstance(
-                self.adapt_init_phase, Integral
-            ):
-                raise ValueError(
-                    'adapt_init_phase must be a non-negative integer,'
-                    'found {}'.format(self.adapt_init_phase)
-                )
-        if self.adapt_metric_window is not None:
-            if self.adapt_metric_window < 0 or not isinstance(
-                self.adapt_metric_window, Integral
-            ):
-                raise ValueError(
-                    'adapt_metric_window must be a non-negative integer,'
-                    'found {}'.format(self.adapt_metric_window)
-                )
-        if self.adapt_step_size is not None:
-            if self.adapt_step_size < 0 or not isinstance(
-                self.adapt_step_size, Integral
-            ):
-                raise ValueError(
-                    'adapt_step_size must be a non-negative integer,'
-                    'found {}'.format(self.adapt_step_size)
-                )
+                    raise ValueError('number of step_size values must match number of chains')
+                for ss in self.step_size:
+                    if not isinstance(ss, Real) or ss <= 0:
+                        raise ValueError('all step_size values must be positive')
+            else:
+                raise ValueError('step_size must be a number or list of numbers')
 
-        if self.fixed_param and (
-            (self.iter_warmup is not None and self.iter_warmup > 0)
-            or self.save_warmup
-            or self.max_treedepth is not None
-            or self.metric is not None
-            or self.step_size is not None
-            or not (
-                self.adapt_delta is None
-                and self.adapt_init_phase is None
-                and self.adapt_metric_window is None
-                and self.adapt_step_size is None
-            )
-        ):
-            raise ValueError(
-                'when fixed_param=True, cannot specify warmup'
-                ' or adaptation parameters.'
-            )
-
-    def compose(self, idx: int, cmd: List) -> str:
+    def compose(self, idx: int, cmd: List) ->str:
         """
         Compose CmdStan command for method-specific non-default arguments.
         """
         cmd.append('method=sample')
-        if self.iter_sampling is not None:
-            cmd.append('num_samples={}'.format(self.iter_sampling))
+        
         if self.iter_warmup is not None:
             cmd.append('num_warmup={}'.format(self.iter_warmup))
+            
+        if self.iter_sampling is not None:
+            cmd.append('num_samples={}'.format(self.iter_sampling))
+            
         if self.save_warmup:
             cmd.append('save_warmup=1')
+            
         if self.thin is not None:
             cmd.append('thin={}'.format(self.thin))
+            
         if self.fixed_param:
             cmd.append('algorithm=fixed_param')
-            return cmd
         else:
             cmd.append('algorithm=hmc')
-        if self.max_treedepth is not None:
             cmd.append('engine=nuts')
-            cmd.append('max_depth={}'.format(self.max_treedepth))
-        if self.step_size is not None:
-            if not isinstance(self.step_size, list):
-                cmd.append('stepsize={}'.format(self.step_size))
+            
+            if self.max_treedepth is not None:
+                cmd.append('max_depth={}'.format(self.max_treedepth))
+                
+            if self.metric is not None:
+                if isinstance(self.metric, str):
+                    cmd.append('metric_file={}'.format(self.metric))
+                elif isinstance(self.metric, list):
+                    cmd.append('metric_file={}'.format(self.metric[idx]))
+                    
+            if self.step_size is not None:
+                if isinstance(self.step_size, Real):
+                    cmd.append('stepsize={}'.format(self.step_size))
+                elif isinstance(self.step_size, list):
+                    cmd.append('stepsize={}'.format(self.step_size[idx]))
+                    
+            cmd.append('adapt')
+            if self.adapt_engaged:
+                cmd.append('engaged=1')
+                if self.adapt_delta is not None:
+                    cmd.append('delta={}'.format(self.adapt_delta))
+                if self.adapt_init_phase is not None:
+                    cmd.append('init_buffer={}'.format(self.adapt_init_phase))
+                if self.adapt_metric_window is not None:
+                    cmd.append('window={}'.format(self.adapt_metric_window))
+                if self.adapt_step_size is not None:
+                    cmd.append('term_buffer={}'.format(self.adapt_step_size))
             else:
-                cmd.append('stepsize={}'.format(self.step_size[idx]))
-        if self.metric is not None:
-            cmd.append('metric={}'.format(self.metric))
-        if self.metric_file is not None:
-            if not isinstance(self.metric_file, list):
-                cmd.append('metric_file={}'.format(self.metric_file))
-            else:
-                cmd.append('metric_file={}'.format(self.metric_file[idx]))
-        cmd.append('adapt')
-        if self.adapt_engaged:
-            cmd.append('engaged=1')
-        else:
-            cmd.append('engaged=0')
-        if self.adapt_delta is not None:
-            cmd.append('delta={}'.format(self.adapt_delta))
-        if self.adapt_init_phase is not None:
-            cmd.append('init_buffer={}'.format(self.adapt_init_phase))
-        if self.adapt_metric_window is not None:
-            cmd.append('window={}'.format(self.adapt_metric_window))
-        if self.adapt_step_size is not None:
-            cmd.append('term_buffer={}'.format(self.adapt_step_size))
-
+                cmd.append('engaged=0')
+                
         return cmd
 
 
